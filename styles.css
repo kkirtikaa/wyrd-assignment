@@ -74,6 +74,36 @@ body {
     outline: none;
 }
 
+  width: 218px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--rule);
+  padding: 34px 22px;
+}
+.brand {
+  font: italic 19px var(--serif);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 20px;
+}
+.nav-label {
+  margin: 22px 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-label:first-child { margin-top: 0; }
+.nav-link {
+  display: block;
+  padding: 3px 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 13px;
+}
+.nav-link.is-active { color: var(--ink); }
+
+/* Page */
 .main {
   flex: 1;
   padding: 44px 44px 60px;
@@ -177,9 +207,12 @@ h1 {
   text-align: right;
 }
 .due.is-overdue { color: var(--overdue); }
+<<<<<<< HEAD
 #currentDate {
     display: block;
     color: #777;
     font-size: 14px;
     margin-top: 5px;
 }
+=======
+>>>>>>> 5ec4ead784628401db78e2c8c37d8320124ac06f

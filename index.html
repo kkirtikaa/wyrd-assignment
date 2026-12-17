@@ -90,6 +90,47 @@
 </main>
 
 
+    <div class="brand">Workspace</div>
+    <nav>
+      <p class="nav-label">Production</p>
+      <a class="nav-link is-active" href="#">All work</a>
+      <a class="nav-link" href="#">Shoots</a>
+      <a class="nav-link" href="#">Post</a>
+      <a class="nav-link" href="#">Deliveries</a>
+
+      <p class="nav-label">Clients</p>
+      <div id="client-links"></div>
+
+      <p class="nav-label">Internal</p>
+      <a class="nav-link" href="#">Admin</a>
+      <a class="nav-link" href="#">Hiring</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <p class="eyebrow">Production</p>
+      <h1>All work</h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <table class="work-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Client</th>
+          <th>Brand</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Owners</th>
+          <th>Due</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
 
   <script type="module" src="app.js"></script>
 </body>
