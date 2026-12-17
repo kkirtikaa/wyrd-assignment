@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All work · Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <h3 class="sidebar-title">Workspace</h3>
+
+    <button id="allWorkBtn">All Work</button>
+    <div id="allWork" class="content">
+        <p>Shoots</p>
+        <p>Post</p>
+        <p>Deliveries</p>
+    </div>
+
+    <button id="clientsBtn">Clients</button>
+    <div id="clients" class="content">
+        <p>Sunrise Foods</p>
+        <p>Kestrel Motors</p>
+        <p>Bloom SkinCare</p>
+        <p>Northwind Telecom</p>
+        <p>Halo Jewellers</p>
+    </div>
+
+    <button id="internalBtn">Internal</button>
+    <div id="internal" class="content">
+        <p>Admin</p>
+        <p>Hiring</p>
+    </div>
+</aside>
+
+   
+<main class="main-content">
+
+    <h1>All Work</h1>
+    <p id="currentDate"></p>
+    <p id="subtitle"></p>
+
+    <div class="status-boxes">
+
+        <button class="status-box" data-filter="all">
+            <p>All Jobs</p>
+            <h2 id="allCount">0</h2>
+        </button>
+
+        <button class="status-box" data-filter="due">
+            <p>Due</p>
+            <h2 id="dueCount">0</h2>
+        </button>
+
+        <button class="status-box" data-filter="todo">
+            <p>To Do</p>
+            <h2 id="todoCount">0</h2>
+        </button>
+
+        <button class="status-box" data-filter="in_progress">
+            <p>In Progress</p>
+            <h2 id="progressCount">0</h2>
+        </button>
+
+    </div>
+
+    <h2 id="listHeading">All Jobs</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Task</th>
+                <th>Client</th>
+                <th>Brand</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Owners</th>
+                <th>Due Date</th>
+            </tr>
+        </thead>
+
+        <tbody id="rows"></tbody>
+    </table>
+
+</main>
+
+
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
