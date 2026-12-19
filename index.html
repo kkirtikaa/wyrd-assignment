@@ -1,137 +1,155 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>All work · Workspace</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <aside class="sidebar">
-    <h3 class="sidebar-title">Workspace</h3>
 
+<body>
+
+  <!-- sidebar -->
+  <aside class="sidebar">
+    
+    <h3 class="sidebar-title">Workspace</h3>
+    <hr class="line">
+    <p>PRODUCTION</p>
     <button id="allWorkBtn">All Work</button>
     <div id="allWork" class="content">
-        <p>Shoots</p>
-        <p>Post</p>
-        <p>Deliveries</p>
+      <p>Shoots</p>
+      <p>Post</p>
+      <p>Deliveries</p>
     </div>
 
     <button id="clientsBtn">Clients</button>
     <div id="clients" class="content">
-        <p>Sunrise Foods</p>
-        <p>Kestrel Motors</p>
-        <p>Bloom SkinCare</p>
-        <p>Northwind Telecom</p>
-        <p>Halo Jewellers</p>
+      <p>Sunrise Foods</p>
+      <p>Kestrel Motors</p>
+      <p>Bloom SkinCare</p>
+      <p>Northwind Telecom</p>
+      <p>Halo Jewellers</p>
     </div>
 
     <button id="internalBtn">Internal</button>
     <div id="internal" class="content">
-        <p>Admin</p>
-        <p>Hiring</p>
-    </div>
-</aside>
-
-   
-<main class="main-content">
-
-    <h1>All Work</h1>
-    <p id="currentDate"></p>
-    <p id="subtitle"></p>
-
-    <div class="status-boxes">
-
-        <button class="status-box" data-filter="all">
-            <p>All Jobs</p>
-            <h2 id="allCount">0</h2>
-        </button>
-
-        <button class="status-box" data-filter="due">
-            <p>Due</p>
-            <h2 id="dueCount">0</h2>
-        </button>
-
-        <button class="status-box" data-filter="todo">
-            <p>To Do</p>
-            <h2 id="todoCount">0</h2>
-        </button>
-
-        <button class="status-box" data-filter="in_progress">
-            <p>In Progress</p>
-            <h2 id="progressCount">0</h2>
-        </button>
-
+      <p>Admin</p>
+      <p>Hiring</p>
     </div>
 
-    <h2 id="listHeading">All Jobs</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Task</th>
-                <th>Client</th>
-                <th>Brand</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Owners</th>
-                <th>Due Date</th>
-            </tr>
-        </thead>
-
-        <tbody id="rows"></tbody>
-    </table>
-
-</main>
-
-
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
-
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
-
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
   </aside>
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
+
+  <!-- RIGHT SIDE -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+      <div class="header-top">
+        <p>PRODUCTION</p>
+        <h1 class="eyebrow" >All work</h1>
+        <p class="con">50 items across 5 clients</p>
+      </div>
+      <div class="calendar-box">
+
+          <div class="calendar-heading">
+            <span>MY CALENDAR</span>
+            <span class="calendar-icon">▦</span>
+          </div>
+
+          <div class="calendar-date">
+            <span id="headerDay">19, <p id="headerMonth">DECEMBER</p></span>
+
+            <div>
+              
+              <p id="headerWeekday">SATURDAY</p>
+            </div>
+        </div>
+      </div>
+      <hr class="line2">
     </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
+
+    <!-- UNDER HEADER -->
+<main class="main-content">
+
+            <p id="currentDate"></p>
+            <p id="subtitle"></p>
+
+            <!-- STATUS CARDS -->
+            <div class="status-boxes">
+
+                <button class="status-box" data-filter="all">
+                    <p>In Progress</p>
+                    <h2 id="inProgressCount">0</h2>
+                </button>
+
+                <button class="status-box" data-filter="due">
+                    <p>Client Review</p>
+                    <h2 id="clientReviewCount">0</h2>
+                </button>
+
+                <button class="status-box" data-filter="todo">
+                    <p>To Do</p>
+                    <h2 id="toDoCount">0</h2>
+                </button>
+
+                <button class="status-box" data-filter="in_progress">
+                    <p>Done</p>
+                    <h2 id="DoneCount">0</h2>
+                </button>
+
+                <button class="status-box" data-filter="in_progress">
+                    <p>Blocked</p>
+                    <h2 id="blockedCount">0</h2>
+                </button>
+
+            </div>
+
+
+            <!-- PROJECT TABLE -->
+            <h2 id="listHeading">All Jobs</h2>
+
+            <div class="table-wrapper">
+
+                <table class="work-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Task</th>
+                            <th>Client</th>
+                            <th>Brand</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Owners</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows"></tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+  </div>
+
 
   <script type="module" src="app.js"></script>
+
 </body>
 </html>

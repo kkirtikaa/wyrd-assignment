@@ -1,192 +1,361 @@
-// Sidebar dropdowns
+
 function showSection(buttonId, contentId) {
 
     const button = document.getElementById(buttonId);
     const content = document.getElementById(contentId);
 
+    console.log("Button:", buttonId, button);
+    console.log("Content:", contentId, content);
+
+    if (!button || !content) {
+        console.error("Button or content ID not found!");
+        return;
+    }
+
     button.addEventListener("click", function () {
 
-        // Close all dropdowns first
-        document.querySelectorAll(".dropdown-content").forEach(item => {
-            item.classList.remove("show");
+        const isOpen = content.classList.contains("active");
+
+        document.querySelectorAll(".sidebar .content").forEach(item => {
+            item.classList.remove("active");
         });
 
-        // Open the clicked dropdown if it was closed
-        if (!content.classList.contains("show")) {
-            content.classList.add("show");
+        if (!isOpen) {
+            content.classList.add("active");
         }
     });
 }
 
-showSection("allWorkBtn", "allWorkMenu");
-showSection("clientsBtn", "clientsMenu");
-showSection("internalBtn", "internalMenu");
 
 
-// Current date
-const date = new Date();
+// =====================================
+// 2. UPDATE HEADER DATE
+// =====================================
 
-document.getElementById("currentDate").textContent =
-    date.toLocaleDateString("en-IN", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+function updateHeaderDate() {
+    const date = new Date();
+
+    document.getElementById("headerDay").textContent =
+        date.getDate();
+
+    document.getElementById("headerMonth").textContent =
+        date.toLocaleString("en-US", { month: "long" }).toUpperCase();
+
+    document.getElementById("headerWeekday").textContent =
+        date.toLocaleString("en-US", { weekday: "long" }).toUpperCase();
+
+    const currentDate = document.getElementById("currentDate");
+
+    if (currentDate) {
+        currentDate.textContent = date.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+}
+
+
+// =====================================
+// 3. HELPER FUNCTIONS
+// =====================================
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
     });
+}
 
 
-// Load jobs
-async function main() {
+// Use local date instead of UTC date
+function getToday() {
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-    const res = await fetch("data/work-items.json");
-    const { today, items } = await res.json();
-
-    const rows = document.getElementById("rows");
-
-    const clients = [...new Set(items.map(item => item.client))];
-
-    document.getElementById("subtitle").textContent =
-        `${items.length} items across ${clients.length} clients`;
-
-    document.getElementById("client-links").innerHTML =
-        clients.map(client =>
-            `<a href="#">${escapeHtml(client)}</a>`
-        ).join("");
+    return `${year}-${month}-${day}`;
+}
 
 
-    // Calculate box counts
-    document.getElementById("allCount").textContent = items.length;
+// =====================================
+// 4. LOAD PROJECTS FROM JSON
+// =====================================
 
-    document.getElementById("dueCount").textContent =
-        items.filter(item =>
-            item.status !== "done" && item.due < today
-        ).length;
+async function loadProjects() {
+    const tableBody = document.getElementById("rows");
 
-    document.getElementById("todoCount").textContent =
-        items.filter(item => item.status === "todo").length;
+    try {
+        const response = await fetch("data/work-items.json");
 
-    document.getElementById("progressCount").textContent =
-        items.filter(item => item.status === "in_progress").length;
+        if (!response.ok) {
+            throw new Error("Could not load data/work-items.json");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.items)) {
+            throw new Error("Your JSON file must contain an items array.");
+        }
+
+        initializeDashboard(data.items, data.today);
+
+    } catch (error) {
+        console.error("Error loading projects:", error);
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        Unable to load projects. Please check
+                        data/work-items.json and its file path.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
 
 
-    // Priority order
+// =====================================
+// 5. DASHBOARD FUNCTIONALITY
+// =====================================
+
+function initializeDashboard(projects, todayValue) {
+
+    const today = todayValue || getToday();
+
+    const statusLabels = {
+        todo: "To Do",
+        in_progress: "In Progress",
+        client_review: "Client Review",
+        blocked: "Blocked",
+        done: "Done"
+    };
+
     const priorityOrder = {
         urgent: 1,
         high: 2,
+        normal: 3,
         medium: 3,
         low: 4
     };
 
 
-    // Function to display jobs
-    function displayJobs(filter, heading) {
+    // =================================
+    // FILTER PROJECTS
+    // =================================
 
-        let filteredItems = items.filter(item => {
+    function getProjects(category) {
+        let filteredProjects = [...projects];
 
-            if (filter === "all") return true;
+        if (category === "due") {
+            filteredProjects = projects.filter(project =>
+                project.due &&
+                project.due <= today &&
+                project.status !== "done"
+            );
+        }
 
-            if (filter === "due") {
-                return item.status !== "done" && item.due < today;
-            }
+        else if (category === "todo") {
+            filteredProjects = projects.filter(project =>
+                project.status === "todo"
+            );
+        }
 
-            return item.status === filter;
+        else if (category === "in_progress") {
+            filteredProjects = projects.filter(project =>
+                project.status === "in_progress"
+            );
+        }
+
+        else if (category === "all") {
+            filteredProjects = [...projects];
+        }
+
+        return filteredProjects.sort((a, b) => {
+            const priorityA = priorityOrder[a.priority] || 99;
+            const priorityB = priorityOrder[b.priority] || 99;
+
+            return priorityA - priorityB;
         });
-
-        // Sort by priority
-        filteredItems.sort((a, b) => {
-            const aPriority =
-                priorityOrder[(a.priority || "").toLowerCase()] ?? 99;
-
-            const bPriority =
-                priorityOrder[(b.priority || "").toLowerCase()] ?? 99;
-
-            return aPriority - bPriority;
-        });
-
-        document.getElementById("listHeading").textContent = heading;
-
-        rows.innerHTML = filteredItems.length
-            ? filteredItems.map(item => renderRow(item, today)).join("")
-            : `<tr><td colspan="9">No jobs found.</td></tr>`;
     }
 
 
-    // Show all jobs initially
-    displayJobs("all", "All Jobs");
+    // =================================
+    // UPDATE FOUR STATUS COUNTS
+    // =================================
+
+    function updateCounts() {
+        document.getElementById("allCount").textContent =
+            projects.length;
+
+        document.getElementById("dueCount").textContent =
+            getProjects("due").length;
+
+        document.getElementById("todoCount").textContent =
+            getProjects("todo").length;
+
+        document.getElementById("progressCount").textContent =
+            getProjects("in_progress").length;
+    }
 
 
-    // Click dashboard boxes
-    document.querySelectorAll(".status-box").forEach(button => {
+    // =================================
+    // DISPLAY PROJECTS IN YOUR TABLE
+    // =================================
 
-        button.addEventListener("click", function () {
+    function renderProjects(category) {
+        const tableBody = document.getElementById("rows");
+        const listHeading = document.getElementById("listHeading");
 
-            document.querySelectorAll(".status-box").forEach(box => {
-                box.classList.remove("active");
+        if (!tableBody) return;
+
+        const filteredProjects = getProjects(category);
+
+        const headings = {
+            all: "All Jobs",
+            due: "Due Jobs",
+            todo: "To Do Jobs",
+            in_progress: "In Progress Jobs"
+        };
+
+        listHeading.textContent = headings[category] || "All Jobs";
+
+        if (filteredProjects.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-results">
+                        No projects found in this category.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = filteredProjects.map(project => {
+
+            const task = project.task || project.title || "";
+            const owners = Array.isArray(project.owners)
+                ? project.owners.join(", ")
+                : (project.owners || "");
+
+            const status = statusLabels[project.status] ||
+                project.status || "";
+
+            return `
+                <tr class="${project.status === "done" ? "is-done" : ""}">
+                    <td class="id">
+                        ${escapeHtml(project.id)}
+                    </td>
+
+                    <td class="title">
+                        ${escapeHtml(task)}
+                    </td>
+
+                    <td class="client">
+                        ${escapeHtml(project.client)}
+                    </td>
+
+                    <td class="brand-cell">
+                        ${escapeHtml(project.brand)}
+                    </td>
+
+                    <td class="type">
+                        ${escapeHtml(project.type)}
+                    </td>
+
+                    <td>
+                        <span class="status ${escapeHtml(project.status)}">
+                            ${escapeHtml(status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="priority ${escapeHtml(project.priority)}">
+                            ${escapeHtml(project.priority)}
+                        </span>
+                    </td>
+
+                    <td class="owners">
+                        ${escapeHtml(owners)}
+                    </td>
+
+                    <td class="due">
+                        ${escapeHtml(project.due)}
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+
+    // =================================
+    // CLICKABLE STATUS BOXES
+    // =================================
+
+    const statusBoxes = document.querySelectorAll(".status-box");
+
+    statusBoxes.forEach(box => {
+        box.addEventListener("click", function () {
+
+            const category = this.dataset.filter;
+
+            statusBoxes.forEach(item => {
+                item.classList.remove("active");
+                item.setAttribute("aria-pressed", "false");
             });
 
             this.classList.add("active");
+            this.setAttribute("aria-pressed", "true");
 
-            const filter = this.dataset.filter;
-
-            const heading = this.querySelector("p").textContent;
-
-            displayJobs(filter, heading);
+            renderProjects(category);
         });
-
     });
 
+
+    // =================================
+    // INITIAL DASHBOARD
+    // =================================
+
+    updateCounts();
+
+    const allBox = document.querySelector(
+        '.status-box[data-filter="all"]'
+    );
+
+    if (allBox) {
+        allBox.classList.add("active");
+        allBox.setAttribute("aria-pressed", "true");
+    }
+
+    renderProjects("all");
+
+    document.getElementById("subtitle").textContent =
+        `${projects.length} projects in your workspace`;
 }
 
-main();
-// Renders the "All work" page from data/work-items.json.
-// This is the starting point of the assignment: change anything you like.
 
-const STATUS_LABELS = {
-  todo: "To do",
-  in_progress: "In progress",
-  client_review: "Client review",
-  blocked: "Blocked",
-  done: "Done",
-};
+// =====================================
+// 6. START EVERYTHING
+// =====================================
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+document.addEventListener("DOMContentLoaded", function () {
 
-function formatDue(iso) {
-  const [, month, day] = iso.split("-").map(Number);
-  return `${MONTHS[month - 1]} ${day}`;
-}
+    showSection("allWorkBtn", "allWork");
+    showSection("clientsBtn", "clients");
+    showSection("internalBtn", "internal");
 
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-}
+    updateHeaderDate();
 
-function renderRow(item, today) {
-  const done = item.status === "done";
-  const overdue = !done && item.due < today;
-  return `
-    <tr class="${done ? "is-done" : ""}">
-      <td class="id">${escapeHtml(item.id)}</td>
-      <td class="title">${escapeHtml(item.title)}</td>
-      <td class="client">${escapeHtml(item.client)}</td>
-      <td class="brand-cell">${escapeHtml(item.brand)}</td>
-      <td class="type">${escapeHtml(item.type)}</td>
-      <td><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
-      <td><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
-      <td class="owners">${item.owners.map(escapeHtml).join(" · ")}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}">${formatDue(item.due)}</td>
-    </tr>`;
-}
+    loadProjects();
 
-async function main() {
-  const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
-
-  const clients = [...new Set(items.map((i) => i.client))];
-  document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
-  document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
-    .join("");
-  document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
-}
-
-main();
+});
