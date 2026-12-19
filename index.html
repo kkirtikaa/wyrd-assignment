@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 
@@ -23,7 +22,7 @@
     
     <h3 class="sidebar-title">Workspace</h3>
     <hr class="line">
-    <p>PRODUCTION</p>
+    <p style="margin-left: 10px;">PRODUCTION</p>
     <button id="allWorkBtn">All Work</button>
     <div id="allWork" class="content">
       <p>Shoots</p>
@@ -56,98 +55,93 @@
     <header class="main-header">
 
       <div class="header-top">
-        <p>PRODUCTION</p>
-        <h1 class="eyebrow" >All work</h1>
-        <p class="con">50 items across 5 clients</p>
-      </div>
-      <div class="calendar-box">
+        <div>
+          <p>PRODUCTION</p>
+          <h1 class="eyebrow">All work</h1>
+          <p class="con" id="headerSummary">50 items across 5 clients</p>
+        </div>
 
-          <div class="calendar-heading">
-            <span>MY CALENDAR</span>
-            <span class="calendar-icon">▦</span>
+        <!-- NEW: Theme Toggle & Data State Switcher -->
+        <div class="header-controls">
+          <div class="state-switcher" role="group" aria-label="Data state">
+            <button type="button" class="state-btn active" data-state="normal">Normal</button>
+            <button type="button" class="state-btn" data-state="empty">Empty</button>
+            <button type="button" class="state-btn" data-state="overloaded">Overloaded (5x)</button>
           </div>
-
-          <div class="calendar-date">
-            <span id="headerDay">19, <p id="headerMonth">DECEMBER</p></span>
-
-            <div>
-              
-              <p id="headerWeekday">SATURDAY</p>
-            </div>
+          <button type="button" id="themeToggle" class="theme-btn">Dark Mode</button>
         </div>
       </div>
+      
       <hr class="line2">
     </header>
 
 
     <!-- UNDER HEADER -->
-<main class="main-content">
+    <main class="main-content">
 
-            <p id="currentDate"></p>
-            <p id="subtitle"></p>
+      <p id="currentDate"></p>
+      <p id="subtitle"></p>
 
-            <!-- STATUS CARDS -->
-            <div class="status-boxes">
+      <!-- STATUS CARDS -->
+      <div class="status-boxes">
 
-                <button class="status-box" data-filter="all">
-                    <p>In Progress</p>
-                    <h2 id="inProgressCount">0</h2>
-                </button>
+        <button class="status-box active" data-filter="in_progress">
+          <p>In Progress</p>
+          <h2 id="inProgressCount">0</h2>
+        </button>
 
-                <button class="status-box" data-filter="due">
-                    <p>Client Review</p>
-                    <h2 id="clientReviewCount">0</h2>
-                </button>
+        <button class="status-box" data-filter="todo">
+          <p>To Do</p>
+          <h2 id="toDoCount">0</h2>
+        </button>
 
-                <button class="status-box" data-filter="todo">
-                    <p>To Do</p>
-                    <h2 id="toDoCount">0</h2>
-                </button>
+        <button class="status-box" data-filter="client_review">
+          <p>Client Review</p>
+          <h2 id="clientReviewCount">0</h2>
+        </button>
 
-                <button class="status-box" data-filter="in_progress">
-                    <p>Done</p>
-                    <h2 id="DoneCount">0</h2>
-                </button>
+        <button class="status-box" data-filter="done">
+          <p>Done</p>
+          <h2 id="doneCount">0</h2>
+        </button>
 
-                <button class="status-box" data-filter="in_progress">
-                    <p>Blocked</p>
-                    <h2 id="blockedCount">0</h2>
-                </button>
+        <button class="status-box" data-filter="blocked">
+          <p>Blocked</p>
+          <h2 id="blockedCount">0</h2>
+        </button>
 
-            </div>
+      </div>
 
+      <!-- PROJECT TABLE -->
+      <h2 id="listHeading">All Jobs</h2>
 
-            <!-- PROJECT TABLE -->
-            <h2 id="listHeading">All Jobs</h2>
+      <div class="table-wrapper">
 
-            <div class="table-wrapper">
+        <table class="work-table">
 
-                <table class="work-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Client</th>
+              <th>Brand</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Owners</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
 
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Task</th>
-                            <th>Client</th>
-                            <th>Brand</th>
-                            <th>Type</th>
-                            <th>Status</th>
-                            <th>Priority</th>
-                            <th>Owners</th>
-                            <th>Due Date</th>
-                        </tr>
-                    </thead>
+          <tbody id="rows"></tbody>
 
-                    <tbody id="rows"></tbody>
+        </table>
 
-                </table>
+      </div>
 
-            </div>
-
-        </main>
+    </main>
 
   </div>
-
 
   <script type="module" src="app.js"></script>
 
